@@ -1,0 +1,23 @@
+// Prisma schema for Windfall.
+//
+// Schema ownership: this is the single source of truth for the Windfall database.
+// The Node server owns all migrations; the Python services do not write to the
+// database directly. If a Python service needs data, it requests it from the
+// Node API or receives it via job payloads on a queue.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Models will be added here as features land. Likely candidates:
+//   - User
+//   - ConnectedAccount   (Gmail/Outlook OAuth grants)
+//   - Card
+//   - Event              (delays, damages, purchase records)
+//   - Claim
+//   - ClaimDocument

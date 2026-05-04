@@ -7,9 +7,9 @@ Automatic cash from the card benefits you already paid for.
 ```
 windfall/
 ├── client/              # Next.js + React + TypeScript frontend
-├── server/              # Go backend API
+├── server/              # Node.js + TypeScript backend API (Fastify)
 ├── python-services/     # Python ML/AI services (OCR, NLP, rules engine)
-└── shared/             # Shared types and utilities
+└── shared/              # Shared TypeScript types and utilities
 ```
 
 ## Overview
@@ -48,12 +48,12 @@ npm run dev
 
 Visit [http://localhost:3000](http://localhost:3000)
 
-### Server (Go)
+### Server (Node.js + TypeScript)
 
 ```bash
 cd server
-go mod init windfall/server
-go run main.go
+npm install
+npm run dev
 ```
 
 ### Python Services
@@ -69,9 +69,9 @@ python main.py
 ## Tech Stack
 
 - **Frontend**: Next.js 14, React 18, TypeScript, Tailwind CSS
-- **Backend**: Go (Gin/Echo framework)
+- **Backend**: Node.js, TypeScript, Fastify
 - **ML/AI Services**: Python (FastAPI, PyTorch/TensorFlow for OCR/NLP)
-- **Database**: PostgreSQL
+- **Database**: PostgreSQL (via Prisma)
 - **Cache**: Redis
 - **Authentication**: OAuth 2.0 (Gmail/Outlook)
 - **Storage**: AWS S3 or similar for documents

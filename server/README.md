@@ -1,39 +1,38 @@
-# Windfall Go Backend
+# Windfall Backend
 
-REST API server for Windfall application.
+REST API server for Windfall application. Built with Node.js, TypeScript, and Fastify.
 
 ## Structure
 
 ```
 server/
-├── cmd/
-│   └── api/
-│       └── main.go          # Application entry point
-├── internal/
-│   ├── handlers/            # HTTP handlers
+├── src/
+│   ├── index.ts             # Application entry point
+│   ├── routes/              # HTTP route handlers
 │   ├── services/            # Business logic
-│   ├── models/              # Data models
+│   ├── models/              # Data models (Prisma schema)
 │   ├── middleware/          # HTTP middleware
-│   └── database/            # Database connection and queries
-├── pkg/
-│   └── utils/               # Shared utilities
+│   └── db/                  # Database client and queries
+├── prisma/                  # Prisma schema and migrations
 ├── config/                  # Configuration files
-└── go.mod
+├── package.json
+└── tsconfig.json
 ```
 
 ## Getting Started
 
 ```bash
-# Initialize Go module
-go mod init windfall/server
-
 # Install dependencies
-go get -u github.com/gin-gonic/gin
-go get -u gorm.io/gorm
-go get -u gorm.io/driver/postgres
+npm install
 
-# Run server
-go run cmd/api/main.go
+# Run dev server (with hot reload)
+npm run dev
+
+# Build for production
+npm run build
+
+# Run production build
+npm start
 ```
 
 ## API Endpoints (Planned)
@@ -44,3 +43,7 @@ go run cmd/api/main.go
 - `GET /api/claims` - List user's claims
 - `GET /api/claims/:id` - Get claim details
 - `POST /api/events` - Report an event (delay, damage, etc.)
+
+## Communication with Python Services
+
+The Node backend calls the Python ML/AI services (OCR, NLP, rules engine) over HTTP (FastAPI). Long-running jobs are handed off via a queue (e.g. BullMQ on Redis).

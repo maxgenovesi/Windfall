@@ -1,0 +1,24 @@
+# Build outputs and deps
+node_modules/
+.next/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Lockfiles
+*.lock
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Python (Prettier doesn't handle these)
+*.py
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Other config formats Prettier shouldn't touch
+*.toml
