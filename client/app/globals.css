@@ -1,35 +1,260 @@
-* {
+/* ──────────────────────────────────────────────────────────────
+   Windfall — global tokens & resets
+   Dark canvas, Inter sans, emerald accent, fixed green atmosphere.
+   ────────────────────────────────────────────────────────────── */
+
+:root {
+  /* surfaces */
+  --bg-deep:        #000000;
+  --bg-base:        #0B0C0C;
+  --bg-elevated:    #121414;
+  --bg-card:        #14171A;
+  --bg-card-hover:  #1A1E20;
+  --bg-pill:        #16191A;
+
+  /* borders */
+  --border:         rgba(255, 255, 255, 0.06);
+  --border-strong:  rgba(255, 255, 255, 0.12);
+  --border-bright:  rgba(255, 255, 255, 0.20);
+
+  /* text */
+  --text-primary:   #ECEFEF;
+  --text-secondary: #A8B0B0;
+  --text-muted:     #6E7777;
+  --text-dim:       #4A5050;
+
+  /* accent — emerald */
+  --accent:         #26D962;
+  --accent-bright:  #3DEC7B;
+  --accent-soft:    #30A46B;
+  --accent-deep:    #0F4B2D;
+  --accent-glow:    rgba(38, 217, 98, 0.18);
+  --accent-haze:    rgba(38, 217, 98, 0.06);
+
+  /* spacing scale */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* radii */
+  --radius-xs:   6px;
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   20px;
+  --radius-2xl:  24px;
+  --radius-full: 9999px;
+
+  /* shadows */
+  --shadow-card:     0 0 0 1px var(--border), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 0 0 1px var(--border-strong), 0 16px 48px rgba(0, 0, 0, 0.5);
+  --shadow-glow:     0 0 60px var(--accent-glow), 0 0 120px var(--accent-haze);
+
+  /* layout */
+  --container:      1200px;
+  --container-wide: 1400px;
+
+  /* motion */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast:    140ms;
+  --dur-base:    220ms;
+  --dur-slow:    420ms;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  border-color: var(--border);
 }
 
-:root {
-  --primary-50: #f0f9ff;
-  --primary-100: #e0f2fe;
-  --primary-600: #0284c7;
-  --primary-700: #0369a1;
-  --gray-50: #f9fafb;
-  --gray-300: #d1d5db;
-  --gray-400: #9ca3af;
-  --gray-500: #6b7280;
-  --gray-600: #4b5563;
-  --gray-700: #374151;
-  --gray-900: #111827;
+html {
+  background: var(--bg-deep);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  position: relative;
+  /* Force body to be its own stacking context so the `.atmosphere`
+     (z-index: -1) paints ON TOP of body's background, not behind it. */
+  isolation: isolate;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family:
+    var(--font-mono),
+    ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  letter-spacing: 0;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #111827;
-  background: linear-gradient(to bottom, #f0f9ff, #ffffff);
-  min-height: 100vh;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* ── Top-anchored green atmosphere ────────────────────────────
+   Absolute (not fixed) — lives only in the upper portion of the
+   page and fades into the body's dark color, which is what the
+   transparent footer reveals further down. So the page reads as:
+       green → dim green → dark (== footer color), continuous.
+*/
+.atmosphere {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 140vh;
+  min-height: 1100px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 90% 70% at 50% -8%,
+      rgba(38, 217, 98, 0.30) 0%,
+      rgba(38, 217, 98, 0.12) 35%,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 8% 32%,
+      rgba(38, 217, 98, 0.08) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 92% 50%,
+      rgba(38, 217, 98, 0.08) 0%,
+      transparent 70%
+    );
+  /* Smooth tail-off — solid for the first ~half, then dissolves
+     to transparent so the body's dark color takes over cleanly. */
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 45%,
+    rgba(0, 0, 0, 0.5) 75%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 45%,
+    rgba(0, 0, 0, 0.5) 75%,
+    transparent 100%
+  );
+}
+
+/* vertical ribbing — flows slowly upward, like quiet light shafts */
+.atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: -20px 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(38, 217, 98, 0) 0px,
+    rgba(38, 217, 98, 0) 6px,
+    rgba(38, 217, 98, 0.07) 6px,
+    rgba(38, 217, 98, 0.07) 7px
+  );
+  mask-image: radial-gradient(
+    ellipse 75% 95% at 50% 32%,
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 42%,
+    transparent 78%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 75% 95% at 50% 32%,
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 42%,
+    transparent 78%
+  );
 }
 
 a {
   color: inherit;
   text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family:
+    var(--font-sans),
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-feature-settings: "cv11", "ss01", "ss03";
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+p {
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+::selection {
+  background: var(--accent);
+  color: #0a0a0a;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 1024px) {
+  body { font-size: 14.5px; }
+}
+
+/* respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }
