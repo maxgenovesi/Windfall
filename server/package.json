@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "tsx watch --env-file=.env src/index.ts",
     "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/index.js",
+    "start": "node --env-file=.env dist/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.18.0",
+    "@supabase/supabase-js": "^2.107.0",
     "fastify": "^4.28.0"
   },
   "devDependencies": {
