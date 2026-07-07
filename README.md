@@ -68,7 +68,7 @@ python main.py
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14, React 18, TypeScript, Tailwind CSS
+- **Frontend**: Next.js 14, React 18, TypeScript, CSS Modules (design tokens in `client/app/globals.css`)
 - **Backend**: Node.js, TypeScript, Fastify
 - **ML/AI Services**: Python (FastAPI, PyTorch/TensorFlow for OCR/NLP)
 - **Database**: PostgreSQL (via Prisma)

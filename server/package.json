@@ -21,7 +21,8 @@
   "dependencies": {
     "@prisma/client": "^5.18.0",
     "@supabase/supabase-js": "^2.107.0",
-    "fastify": "^4.28.0"
+    "fastify": "^4.28.0",
+    "jose": "^6.2.3"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
