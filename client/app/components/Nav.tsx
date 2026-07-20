@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import logoPng from "@/assets/windfall_logo.png";
 import styles from "./Nav.module.css";
+import { createClient } from "@/lib/supabase/client";
 
 const links = [
   { href: "/prices", label: "Prices" },
@@ -22,26 +23,107 @@ type SearchItem = {
 };
 
 const searchItems: SearchItem[] = [
-  { id: "1",  title: "Get started",               description: "Connect your inbox and file your first claim", category: "Action",    href: "/#get-started" },
-  { id: "2",  title: "Pricing plans",             description: "Free, Pro, and Household tiers",               category: "Prices",    href: "/prices" },
-  { id: "3",  title: "How it works",              description: "Detect, Match, File — the pipeline",            category: "Product",   href: "/#how-it-works" },
-  { id: "4",  title: "Security & permissions",    description: "Read-only OAuth scope, SOC 2 in progress",      category: "Product",   href: "/#security" },
-  { id: "5",  title: "Cards we support",          description: "Live and beta issuer coverage",                 category: "Product",   href: "/#benefits" },
-  { id: "6",  title: "Trip delay coverage guide", description: "Side-by-side comparison across cards",          category: "Resources", href: "/resources" },
-  { id: "7",  title: "Purchase protection guide", description: "Evidence that actually pays out",               category: "Resources", href: "/resources" },
-  { id: "8",  title: "Changelog",                 description: "Recently shipped features",                     category: "Resources", href: "/resources#changelog" },
-  { id: "9",  title: "System status",             description: "Live uptime board",                             category: "Resources", href: "/resources#status" },
-  { id: "10", title: "Our mission",               description: "Why Windfall exists",                           category: "About",     href: "/about#mission" },
-  { id: "11", title: "Team",                      description: "Who builds Windfall",                           category: "About",     href: "/about" },
-  { id: "12", title: "Contact",                   description: "Get in touch with us",                          category: "About",     href: "/about#contact" },
+  {
+    id: "1",
+    title: "Get started",
+    description: "Connect your inbox and file your first claim",
+    category: "Action",
+    href: "/#get-started",
+  },
+  {
+    id: "2",
+    title: "Pricing plans",
+    description: "Free, Pro, and Household tiers",
+    category: "Prices",
+    href: "/prices",
+  },
+  {
+    id: "3",
+    title: "How it works",
+    description: "Detect, Match, File — the pipeline",
+    category: "Product",
+    href: "/#how-it-works",
+  },
+  {
+    id: "4",
+    title: "Security & permissions",
+    description: "Read-only OAuth scope, SOC 2 in progress",
+    category: "Product",
+    href: "/#security",
+  },
+  {
+    id: "5",
+    title: "Cards we support",
+    description: "Live and beta issuer coverage",
+    category: "Product",
+    href: "/#benefits",
+  },
+  {
+    id: "6",
+    title: "Trip delay coverage guide",
+    description: "Side-by-side comparison across cards",
+    category: "Resources",
+    href: "/resources",
+  },
+  {
+    id: "7",
+    title: "Purchase protection guide",
+    description: "Evidence that actually pays out",
+    category: "Resources",
+    href: "/resources",
+  },
+  {
+    id: "8",
+    title: "Changelog",
+    description: "Recently shipped features",
+    category: "Resources",
+    href: "/resources#changelog",
+  },
+  {
+    id: "9",
+    title: "System status",
+    description: "Live uptime board",
+    category: "Resources",
+    href: "/resources#status",
+  },
+  {
+    id: "10",
+    title: "Our mission",
+    description: "Why Windfall exists",
+    category: "About",
+    href: "/about#mission",
+  },
+  {
+    id: "11",
+    title: "Team",
+    description: "Who builds Windfall",
+    category: "About",
+    href: "/about",
+  },
+  {
+    id: "12",
+    title: "Contact",
+    description: "Get in touch with us",
+    category: "About",
+    href: "/about#contact",
+  },
 ];
 
 export default function Nav() {
+  const [authOpen, setAuthOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const router = useRouter();
+
+  const signInWithGoogle = async () => {
+    const supabase = createClient();
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${location.origin}/auth/callback` },
+    });
+  };
 
   // Cmd/Ctrl+K toggles search; Esc closes any open overlay.
   useEffect(() => {
@@ -53,6 +135,7 @@ export default function Nav() {
       if (e.key === "Escape") {
         setSearchOpen(false);
         setMenuOpen(false);
+        setAuthOpen(false);
       }
     };
     window.addEventListener("keydown", handler);
@@ -61,12 +144,12 @@ export default function Nav() {
 
   // Lock body scroll behind any overlay.
   useEffect(() => {
-    const locked = searchOpen || menuOpen;
+    const locked = searchOpen || menuOpen || authOpen;
     document.body.style.overflow = locked ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [searchOpen, menuOpen]);
+  }, [searchOpen, menuOpen, authOpen]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -145,9 +228,9 @@ export default function Nav() {
               </kbd>
             </button>
 
-            <Link href="/about#contact" className={styles.signInBtn}>
+            <button type="button" onClick={() => setAuthOpen(true)} className={styles.signInBtn}>
               Sign in
-            </Link>
+            </button>
             <Link href="/#get-started" className={styles.getStartedBtn}>
               Get started
             </Link>
@@ -193,11 +276,7 @@ export default function Nav() {
                 <div className={styles.modalEmpty}>
                   <SearchIcon className={styles.modalEmptyIcon} />
                   <p>No matches for &ldquo;{query}&rdquo;</p>
-                  <button
-                    type="button"
-                    onClick={() => setQuery("")}
-                    className={styles.modalClear}
-                  >
+                  <button type="button" onClick={() => setQuery("")} className={styles.modalClear}>
                     Clear search
                   </button>
                 </div>
@@ -236,12 +315,52 @@ export default function Nav() {
         </div>
       )}
 
+      {authOpen && (
+        <div
+          className={styles.modalOverlay}
+          onClick={() => setAuthOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sign in"
+        >
+          <div
+            className={`${styles.modal} ${styles.authModal}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className={styles.authMark} aria-hidden="true">
+              <Image
+                src={logoPng}
+                alt=""
+                width={40}
+                height={40}
+                className={styles.authMarkImg}
+              />
+            </span>
+            <p className={styles.authEyebrow}>Secure sign-in</p>
+            <h2 className={styles.authTitle}>Welcome to Windfall</h2>
+            <p className={styles.authSubtitle}>
+              Sign in to file and track your card&#8209;benefit claims.
+            </p>
+
+            <button
+              type="button"
+              className={styles.authGoogleBtn}
+              onClick={signInWithGoogle}
+            >
+              <GoogleIcon />
+              Continue with Google
+            </button>
+
+            <p className={styles.authNote}>
+              <ShieldIcon className={styles.authNoteIcon} />
+              Read-only access — Windfall never sees your password.
+            </p>
+          </div>
+        </div>
+      )}
       {/* ── Mobile sheet ─────────────────────────────────── */}
       {menuOpen && (
-        <div
-          className={styles.sheetOverlay}
-          onClick={() => setMenuOpen(false)}
-        >
+        <div className={styles.sheetOverlay} onClick={() => setMenuOpen(false)}>
           <aside
             className={styles.sheet}
             onClick={(e) => e.stopPropagation()}
@@ -270,13 +389,16 @@ export default function Nav() {
               ))}
             </nav>
             <div className={styles.sheetFooter}>
-              <Link
-                href="/about#contact"
+              <button
+                type="button"
                 className={styles.sheetGhostBtn}
-                onClick={() => setMenuOpen(false)}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setAuthOpen(true);
+                }}
               >
                 Sign in
-              </Link>
+              </button>
               <Link
                 href="/#get-started"
                 className={styles.sheetPrimaryBtn}
@@ -310,6 +432,49 @@ function SearchIcon({ className }: { className?: string }) {
     >
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
+      />
+    </svg>
+  );
+}
+
+function ShieldIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
     </svg>
   );
 }

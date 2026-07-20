@@ -10,14 +10,22 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
-// Models will be added here as features land. Likely candidates:
-//   - User
+// Minimal starting model. Expand as features land:
 //   - ConnectedAccount   (Gmail/Outlook OAuth grants)
 //   - Card
 //   - Event              (delays, damages, purchase records)
 //   - Claim
 //   - ClaimDocument
+// User.id is a uuid so it can later mirror Supabase Auth's auth.users.id.
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
